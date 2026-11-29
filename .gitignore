@@ -6,3 +6,5 @@ uploads/*
 runs/*
 ia_train/runs/
 !.gitkeep
+
+ia_train/splits/

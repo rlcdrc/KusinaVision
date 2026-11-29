@@ -1,44 +1,53 @@
 # KusinaVision
 
-KusinaVision is a Java Swing application for detecting Filipino ingredients and recommending Filipino recipes. A Flask service uses YOLO for image detection, while Java handles the desktop UI and recipe matching.
+KusinaVision is a Filipino ingredient-recognition and recipe-discovery project. A YOLO object detector finds ingredient labels in an uploaded image; a Flask service returns detections to a Java Swing desktop application, which matches ingredients to recipes.
+
+## Project highlights
+
+- Trained a YOLOv8n ingredient detector from COCO-pretrained weights.
+- Built a deterministic, duplicate-grouped 80/10/10 train, validation, and test workflow.
+- Evaluated the current detector on 159 held-out images: precision **0.692**, recall **0.725**, mAP@50 **0.759**, and mAP@50-95 **0.499**.
+- Connected the detector to a local Flask service and Java desktop app.
+
+The dataset declares 97 ingredient labels, but only 31 have labeled examples. Results apply to the represented classes and should not be read as coverage of all 97.
 
 ## Requirements
 
 - Java 17 or newer
 - Python 3.10 or newer
 - Maven
-- A trained YOLO `.pt` model for ingredient detection
+- The trained YOLO model in `ia_train/models/`
 
-## Install and run
-
-### Python detection service
+## Run the Python detection service
 
 ```powershell
 py -m pip install -r requirements.txt
 py app.py
 ```
 
-The service uses `ia_train/yolov8n_50ep_best.pt` by default. Set `KUSINAVISION_MODEL` to a different model file if needed. The service starts on `http://127.0.0.1:5000`.
+The service uses `ia_train/models/yolov8n_colab_320_50ep.pt` by default. Set `KUSINAVISION_MODEL` to use another checkpoint. The service starts at `http://127.0.0.1:5000`.
 
-If the model or Ultralytics is unavailable, the service remains startable and returns no detections with a warning.
+The `/health` endpoint reports whether the detector loaded. If Ultralytics or the model is unavailable, the service starts with a warning and returns no detections.
 
-## Detector dataset and evaluation
+## Train and evaluate
 
-The training dataset has 97 declared ingredient classes, but only 31 currently have labeled examples. The previous checkpoint's training configuration used the same directory for training and validation, so its saved validation metrics are not a held-out performance estimate.
+See [ia_train/README.md](ia_train/README.md) for dataset preparation and training instructions. `train_evaluate.py` rebuilds the seeded splits for the current machine before training, then evaluates the selected model on the separate test split.
 
-See [ia_train/README.md](ia_train/README.md) for the deterministic duplicate-grouped train/validation/test split, dataset audit, tests, and fresh-model training/evaluation command. The new evaluation trains from COCO-pretrained YOLO weights and reports metrics on a separate test split; it does not overwrite the model currently used by the app.
+The previous checkpoint, `ia_train/yolov8n_50ep_best.pt`, was trained with overlapping train and validation images. It is retained for reference and is not the app's default model.
 
-### Java desktop application
+## Java desktop application
 
 ```powershell
 mvn clean compile
 mvn exec:java
 ```
 
-The interface uses FlatLaf to give Swing a modern light theme. It does not use CSS; all styling is native to the desktop UI.
+On Windows, `.\run-app.ps1` starts the local detection service and then opens the desktop application. Closing the app also stops the service.
 
-On Windows, after installing the requirements and making Maven available on `PATH`, run `.\run-app.ps1` from PowerShell. It starts the local detection service, then opens the desktop app. Closing the app also stops the service.
+## Dataset source and license
 
-## Data
+The source URLs and redistribution licenses for the bundled ingredient images have not yet been recorded in this repository. Confirm and document those terms before redistributing the dataset.
 
-`filipino_recipes.json` contains sample recipe data. Replace it with your complete dataset. OpenCV is managed through the Maven dependency, so no separate `opencv_java4120.dll` is normally required.
+## Recipe data
+
+`filipino_recipes.json` contains sample recipe data. Replace it with a complete recipe collection as needed. OpenCV is managed through Maven; a separate `opencv_java4120.dll` is normally not required.

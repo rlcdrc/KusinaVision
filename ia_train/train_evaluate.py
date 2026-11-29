@@ -9,6 +9,11 @@ from pathlib import Path
 
 from ultralytics import YOLO
 
+try:
+    from .prepare_dataset import build_split
+except ImportError:
+    from prepare_dataset import build_split
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
@@ -19,15 +24,15 @@ def main() -> None:
     parser.add_argument("--batch", type=int, default=16)
     parser.add_argument("--device", default="cpu", help="Training device, e.g. cpu or 0.")
     parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--name", default="kusinavision-yolov8n-split")
     arguments = parser.parse_args()
 
     dataset_root = arguments.dataset.resolve()
+    # Rebuild the deterministic split here so generated paths match this machine.
+    report = build_split(dataset_root, seed=arguments.seed)
     split_yaml = dataset_root / "splits" / "data.yaml"
     split_report = dataset_root / "splits" / "report.json"
-    if not split_yaml.is_file() or not split_report.is_file():
-        raise FileNotFoundError("Run prepare_dataset.py before training.")
-    report = json.loads(split_report.read_text(encoding="utf-8"))
     if not report["images_by_split"]["train"] or not report["images_by_split"]["val"] or not report["images_by_split"]["test"]:
         raise ValueError("Train, validation, and test splits must all contain images.")
 

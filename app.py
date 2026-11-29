@@ -16,7 +16,7 @@ app = Flask(__name__)
 BASE_DIR = Path(__file__).resolve().parent
 configured_model_path = Path(os.environ.get(
     "KUSINAVISION_MODEL",
-    str(BASE_DIR / "ia_train" / "yolov8n_50ep_best.pt")
+    str(BASE_DIR / "ia_train" / "models" / "yolov8n_colab_320_50ep.pt")
 ))
 MODEL_PATH = configured_model_path if configured_model_path.is_absolute() else BASE_DIR / configured_model_path
 model = None
