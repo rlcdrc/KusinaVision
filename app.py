@@ -1,5 +1,6 @@
 import os
 import shutil
+import tempfile
 from pathlib import Path
 
 from flask import Flask, request, jsonify
@@ -27,8 +28,10 @@ elif YOLO is None:
 else:
     print(f"[WARNING] YOLO model not found: {MODEL_PATH}")
 
-UPLOAD_FOLDER = str(BASE_DIR / "uploads")
-OUTPUT_DIR = str(BASE_DIR / "runs" / "detect" / "predict")
+DATA_DIR = Path(os.environ.get("KUSINAVISION_DATA_DIR", str(Path(tempfile.gettempdir()) / "KusinaVision")))
+UPLOAD_FOLDER = str(DATA_DIR / "uploads")
+DETECTION_DIR = DATA_DIR / "runs" / "detect"
+OUTPUT_DIR = str(DETECTION_DIR / "predict")
 
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 os.makedirs(OUTPUT_DIR, exist_ok=True)
@@ -64,7 +67,7 @@ def detect():
         source=uploaded_path,
         save=True,
         save_txt=False,
-        project=os.path.abspath("runs/detect"),
+        project=str(DETECTION_DIR),
         name="predict",
         exist_ok=True
     )
