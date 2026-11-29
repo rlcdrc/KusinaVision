@@ -11,7 +11,9 @@ import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -125,6 +127,16 @@ public class Main {
             String annotatedPath = json.getString("annotated_path");
             JSONArray detections = json.getJSONArray("detections");
 
+            List<String> detectionLabels = new ArrayList<>();
+            Map<String, Integer> instanceCounts = new HashMap<>();
+            for (int i = 0; i < detections.length(); i++) {
+                JSONObject det = detections.getJSONObject(i);
+                String className = det.getString("class_name");
+                int instanceNumber = instanceCounts.merge(className, 1, Integer::sum);
+                double confidence = det.getDouble("confidence");
+                detectionLabels.add(String.format("%s #%d (%.0f%%)", className, instanceNumber, confidence * 100));
+            }
+
             File annotatedFile = new File(annotatedPath);
             if (annotatedFile.exists()) {
                 BufferedImage img = ImageIO.read(annotatedFile);
@@ -159,9 +171,7 @@ public class Main {
                     for (int i = 0; i < detections.length(); i++) {
                         JSONObject det = detections.getJSONObject(i);
                         String className = det.getString("class_name");
-                        double confidence = det.getDouble("confidence");
-
-                        JButton btn = new JButton(String.format("%s (%.0f%%)", className, confidence * 100));
+                        JButton btn = new JButton(detectionLabels.get(i));
                         btn.setFocusPainted(false);
                         btn.setMargin(new Insets(4, 8, 4, 8));
                         btn.setFocusable(false);
@@ -180,12 +190,7 @@ public class Main {
                 frame.jPanel1.repaint();
             });
             // Also update text area
-            StringBuilder sb = new StringBuilder();
-            for (int i = 0; i < detections.length(); i++) {
-                JSONObject det = detections.getJSONObject(i);
-                sb.append(String.format("%s: %.2f%%\n", det.getString("class_name"), det.getDouble("confidence") * 100));
-            }
-            frame.jTextArea1.setText(sb.toString());
+            frame.jTextArea1.setText(String.join(System.lineSeparator(), detectionLabels));
 
         } catch (Exception ex) {
             ex.printStackTrace();
