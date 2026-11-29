@@ -4,6 +4,7 @@ import tempfile
 from pathlib import Path
 
 from flask import Flask, request, jsonify
+from PIL import Image
 
 try:
     from ultralytics import YOLO
@@ -62,10 +63,15 @@ def detect():
         shutil.rmtree(OUTPUT_DIR)
     os.makedirs(OUTPUT_DIR, exist_ok=True)
 
+    # Preserve each image's native detail while capping inference at 1280px.
+    with Image.open(uploaded_path) as uploaded_image:
+        source_size = max(uploaded_image.size)
+    inference_size = min(1280, max(320, ((source_size + 31) // 32) * 32))
+
     # Run YOLOv8 prediction
     results = model.predict(
         source=uploaded_path,
-        imgsz=640,
+        imgsz=inference_size,
         conf=0.25,
         save=True,
         save_txt=False,
