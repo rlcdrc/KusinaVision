@@ -65,6 +65,8 @@ def detect():
     # Run YOLOv8 prediction
     results = model.predict(
         source=uploaded_path,
+        imgsz=640,
+        conf=0.25,
         save=True,
         save_txt=False,
         project=str(DETECTION_DIR),
