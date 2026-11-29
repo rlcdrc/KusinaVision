@@ -1,0 +1,22 @@
+[
+  {
+    "name": "Chicken Adobo",
+    "ingredients": ["chicken", "soy sauce", "vinegar", "garlic", "bay leaves"],
+    "instructions": "Combine chicken, soy sauce, vinegar, garlic, and bay leaves. Simmer until the chicken is tender and the sauce is seasoned. Serve with rice."
+  },
+  {
+    "name": "Sinigang na Baboy",
+    "ingredients": ["pork", "kangkong", "radish", "eggplant", "sinigang mix"],
+    "instructions": "Boil pork until tender. Add radish and eggplant, then season with sinigang mix. Add kangkong just before serving."
+  },
+  {
+    "name": "Tinolang Manok",
+    "ingredients": ["chicken", "papaya", "malunggay", "ginger", "onion"],
+    "instructions": "Saute ginger and onion, add chicken and water, and simmer. Add papaya and cook until tender. Finish with malunggay."
+  },
+  {
+    "name": "Pork Bistek",
+    "ingredients": ["pork", "soy sauce", "calamansi", "onion", "garlic"],
+    "instructions": "Marinate pork in soy sauce and calamansi. Pan-sear the pork, then simmer with the marinade and garlic. Top with onions."
+  }
+]

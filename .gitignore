@@ -1,0 +1,8 @@
+target/
+__pycache__/
+*.py[cod]
+yolov8n.pt
+uploads/*
+runs/*
+ia_train/runs/
+!.gitkeep
