@@ -11,7 +11,7 @@ import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Executors;
@@ -127,16 +127,23 @@ public class Main {
             String annotatedPath = json.getString("annotated_path");
             JSONArray detections = json.getJSONArray("detections");
 
-            List<String> detectionLabels = new ArrayList<>();
-            Map<String, Integer> instanceCounts = new HashMap<>();
+            List<String> detectionSummaries = new ArrayList<>();
+            List<String> detectedClasses = new ArrayList<>();
+            Map<String, Integer> classCounts = new LinkedHashMap<>();
+            Map<String, Double> confidenceTotals = new LinkedHashMap<>();
             for (int i = 0; i < detections.length(); i++) {
                 JSONObject det = detections.getJSONObject(i);
                 String className = det.getString("class_name");
-                int instanceNumber = instanceCounts.merge(className, 1, Integer::sum);
-                double confidence = det.getDouble("confidence");
-                detectionLabels.add(String.format("%s #%d (%.0f%%)", className, instanceNumber, confidence * 100));
+                classCounts.merge(className, 1, Integer::sum);
+                confidenceTotals.merge(className, det.getDouble("confidence"), Double::sum);
             }
-
+            for (Map.Entry<String, Integer> entry : classCounts.entrySet()) {
+                String className = entry.getKey();
+                int count = entry.getValue();
+                double averageConfidence = confidenceTotals.get(className) / count;
+                detectedClasses.add(className);
+                detectionSummaries.add(String.format("%s x %d (avg. confidence %.0f%%)", className, count, averageConfidence * 100));
+            }
             File annotatedFile = new File(annotatedPath);
             if (annotatedFile.exists()) {
                 BufferedImage img = ImageIO.read(annotatedFile);
@@ -168,10 +175,9 @@ public class Main {
                         empty.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
                         frame.jPanel1.add(empty);
                     } else {
-                    for (int i = 0; i < detections.length(); i++) {
-                        JSONObject det = detections.getJSONObject(i);
-                        String className = det.getString("class_name");
-                        JButton btn = new JButton(detectionLabels.get(i));
+                    for (int i = 0; i < detectionSummaries.size(); i++) {
+                        String className = detectedClasses.get(i);
+                        JButton btn = new JButton(detectionSummaries.get(i));
                         btn.setFocusPainted(false);
                         btn.setMargin(new Insets(4, 8, 4, 8));
                         btn.setFocusable(false);
@@ -190,7 +196,7 @@ public class Main {
                 frame.jPanel1.repaint();
             });
             // Also update text area
-            frame.jTextArea1.setText(String.join(System.lineSeparator(), detectionLabels));
+            frame.jTextArea1.setText(String.join(System.lineSeparator(), detectionSummaries));
 
         } catch (Exception ex) {
             ex.printStackTrace();
